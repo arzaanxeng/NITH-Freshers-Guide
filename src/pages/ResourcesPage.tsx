@@ -77,7 +77,7 @@ export const ResourcesPage: React.FC = () => {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             aria-label="Search resources"
-            placeholder="Search by title, creator (CampusX, Striver), or topic..."
+            placeholder="Title, creator or topic"
             className="w-full pl-9 pr-4 py-2.5 text-sm font-sans bg-[var(--surface-secondary)] border border-[var(--border-color)] rounded-lg focus:outline-none focus:border-[var(--text-primary)] text-[var(--text-primary)]"
           />
         </div>

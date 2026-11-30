@@ -23,7 +23,7 @@ function readTextSize(): TextSize {
   return 'base'
 }
 
-export const THEME_KEY = 'nith_guide_theme_v1'
+const THEME_KEY = 'nith_guide_theme_v1'
 const isMac = /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent)
 
 interface NavbarProps {
@@ -74,7 +74,7 @@ export function Navbar({ currentPath, onOpenSearch }: NavbarProps) {
       <div className="editorial-shell header-inner">
         <a className="site-brand" href="/" aria-label="NITH Fresher's Guide home" onClick={() => setMenuPath(null)}>
           <span className="brand-mark"><Compass size={20} strokeWidth={1.6} /></span>
-          <span>NITH <span className="brand-label">Fresher’s Guide</span></span>
+          <span>NITH <span className="brand-label">Fresher’s Guide</span><span className="brand-short">Guide</span></span>
         </a>
         <nav className="desktop-links" aria-label="Main">{renderLinks()}</nav>
         <div className="header-controls">
