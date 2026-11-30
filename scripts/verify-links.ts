@@ -63,14 +63,53 @@ function isBotProtected(url: string): boolean {
   )
 }
 
+const BROWSER_USER_AGENT =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36'
+
+// Wikimedia's User-Agent policy asks automated clients to identify themselves
+// with a descriptive UA + contact URL. Requests that spoof a browser UA from
+// shared CI IP ranges (GitHub Actions) get throttled with HTTP 429, which is
+// what failed the weekly run on the Wikipedia power-electronics link.
+const WIKIMEDIA_DOMAINS = ['wikipedia.org', 'wikimedia.org']
+const IDENTIFIED_USER_AGENT =
+  'NITHFreshersGuideLinkChecker/1.0 (https://github.com/arzaanxeng/NITH-Freshers-Guide; weekly resource link verification)'
+
+function getUserAgentFor(url: string): string {
+  const hostname = getHostname(url)
+  const isWikimedia = WIKIMEDIA_DOMAINS.some(
+    (domain) => hostname === domain || hostname.endsWith(`.${domain}`)
+  )
+  return isWikimedia ? IDENTIFIED_USER_AGENT : BROWSER_USER_AGENT
+}
+
+// Honor the Retry-After header (seconds form) when a server throttles us,
+// capped so one misbehaving host can't stall the whole run.
+const MAX_RETRY_AFTER_MS = 30000
+
+function parseRetryAfterMs(header: string | null): number | undefined {
+  if (!header) return undefined
+  const seconds = Number(header)
+  if (!Number.isFinite(seconds) || seconds < 0) return undefined
+  return Math.min(seconds * 1000, MAX_RETRY_AFTER_MS)
+}
+
 async function verifySingleUrl(
   url: string,
   retries = 3
-): Promise<{ ok: boolean; status?: number; title?: string; author?: string; error?: string; botBlocked?: boolean }> {
+): Promise<{
+  ok: boolean
+  status?: number
+  title?: string
+  author?: string
+  error?: string
+  botBlocked?: boolean
+  rateLimited?: boolean
+}> {
   const isYouTube = url.includes('youtube.com') || url.includes('youtu.be')
   const timeoutMs = getTimeoutFor(url)
   let lastStatus: number | undefined
   let lastError: string | undefined
+  let retryAfterMs: number | undefined
 
   for (let attempt = 0; attempt <= retries; attempt++) {
     try {
@@ -107,8 +146,7 @@ async function verifySingleUrl(
             const res = await fetch(url, {
               method: 'GET',
               headers: {
-                'User-Agent':
-                  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
+                'User-Agent': getUserAgentFor(url),
               },
               signal: controller.signal,
             })
@@ -137,8 +175,7 @@ async function verifySingleUrl(
         const res = await fetch(url, {
           method: 'GET',
           headers: {
-            'User-Agent':
-              'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
+            'User-Agent': getUserAgentFor(url),
             Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
             'Accept-Language': 'en-US,en;q=0.9',
           },
@@ -153,6 +190,7 @@ async function verifySingleUrl(
         } else {
           lastStatus = res.status
           lastError = `HTTP ${res.status}`
+          retryAfterMs = parseRetryAfterMs(res.headers.get('retry-after'))
         }
       }
     } catch (err: any) {
@@ -161,7 +199,8 @@ async function verifySingleUrl(
 
     if (attempt < retries) {
       const base = lastStatus && TRANSIENT_STATUSES.has(lastStatus) ? 2000 : 1000
-      await sleep(base * 2 ** attempt)
+      await sleep(retryAfterMs ?? base * 2 ** attempt)
+      retryAfterMs = undefined
     }
   }
 
@@ -179,7 +218,20 @@ async function verifySingleUrl(
     }
   }
 
+  // Still getting HTTP 429 after every retry: the host is throttling this IP,
+  // which says nothing about whether the resource exists. Flag it unverifiable
+  // instead of failing the build.
+  if (lastStatus === 429) {
+    return { ok: false, status: 429, error: lastError || 'HTTP 429', rateLimited: true }
+  }
+
   return { ok: false, status: lastStatus, error: lastError || 'Max retries reached' }
+}
+
+function unverifiableReason(check: { botBlocked?: boolean; rateLimited?: boolean }, prefix = ''): string {
+  return check.rateLimited
+    ? `${prefix}Host is rate-limiting this checker (HTTP 429). Link is likely fine; verify manually in a browser.`
+    : `${prefix}Site blocks automated requests (WAF/bot protection). Verify manually in a browser.`
 }
 
 async function runVerification() {
@@ -205,7 +257,7 @@ async function runVerification() {
         httpStatus: primaryCheck.status || 200,
         info: primaryCheck.title ? `"${primaryCheck.title}"` : 'Link Active',
       })
-    } else if (primaryCheck.botBlocked) {
+    } else if (primaryCheck.botBlocked || primaryCheck.rateLimited) {
       reportItems.push({
         id: res.id,
         title: res.title,
@@ -214,7 +266,7 @@ async function runVerification() {
         url: res.url,
         status: 'UNVERIFIABLE',
         httpStatus: primaryCheck.status,
-        info: 'Site blocks automated requests (WAF/bot protection). Verify manually in a browser.',
+        info: unverifiableReason(primaryCheck),
       })
     } else if (res.fallbackUrl) {
       const fallbackCheck = await verifySingleUrl(res.fallbackUrl)
@@ -230,7 +282,7 @@ async function runVerification() {
           httpStatus: fallbackCheck.status || 200,
           info: `Primary link failed (${primaryCheck.error}). Used fallback: ${res.fallbackUrl}`,
         })
-      } else if (fallbackCheck.botBlocked) {
+      } else if (fallbackCheck.botBlocked || fallbackCheck.rateLimited) {
         reportItems.push({
           id: res.id,
           title: res.title,
@@ -239,7 +291,7 @@ async function runVerification() {
           url: res.url,
           status: 'UNVERIFIABLE',
           httpStatus: fallbackCheck.status,
-          info: 'Fallback site blocks automated requests (WAF/bot protection). Verify manually in a browser.',
+          info: unverifiableReason(fallbackCheck, 'Fallback: '),
         })
       } else {
         reportItems.push({
@@ -296,7 +348,7 @@ async function runVerification() {
   console.log('\nFINAL SUMMARY:')
   console.log(`  Verified:      ${verifiedCount}`)
   console.log(`  Fallbacks:     ${fallbackCount}`)
-  console.log(`  Unverifiable:  ${unverifiableCount}  (bot-protected sites, likely fine)`)
+  console.log(`  Unverifiable:  ${unverifiableCount}  (bot-protected or rate-limited sites, likely fine)`)
   console.log(`  Failed:        ${failedCount}`)
   console.log('──────────────────────────────────────────────────\n')
 
