@@ -4,26 +4,21 @@ import { RealityCard } from '../components/cards/RealityCard'
 
 export const RealityCheckPage: React.FC = () => {
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-      {/* Header */}
-      <div>
-        <span className="font-mono text-xs text-[#BE1A5F] font-bold uppercase tracking-wider block">
-          Senior Reality Check
-        </span>
-        <h1 className="font-display font-bold text-3xl sm:text-4xl text-[#171717] mt-1">
-          Unvarnished Truths & Common Fresher Traps
-        </h1>
-        <p className="text-base text-[#3A3935] mt-2 max-w-2xl leading-relaxed">
+    <div className="editorial-shell py-8 space-y-8">
+      <div className="catalog-heading">
+        <p className="eyebrow">Reality check</p>
+        <h1>What seniors wish they knew</h1>
+        <p className="reading">
           Direct, honest advice from senior students. Avoid tutorial hell, certificate traps, trending tech hype, and false LinkedIn metrics.
         </p>
       </div>
 
       {/* Quick Senior Direct Statements Banner */}
-      <div className="bg-[#EEE9DE] border border-[#D8D0C2] rounded-xl p-5 text-[#171717] space-y-2">
-        <span className="font-mono text-sm font-bold uppercase tracking-wider text-[#C21A62] block mb-2">
+      <div className="bg-[var(--surface-secondary)] border border-[var(--border-color)] rounded-xl p-5 text-[var(--text-primary)] space-y-2">
+        <span className="font-mono text-sm font-bold uppercase tracking-wider text-[var(--accent-text)] block mb-2">
           Direct Senior Statements:
         </span>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2 text-base text-[#3F3D39]">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2 text-base text-[var(--text-body)]">
           <div>• Don't learn eight domains at once.</div>
           <div>• Certificates do not replace projects.</div>
           <div>• Tutorial completion is not skill.</div>
