@@ -136,7 +136,8 @@ export const ResourceCard: React.FC<ResourceCardProps> = ({ resource }) => {
             <ExternalLink className="w-3 h-3" />
           </a>
 
-          {resource.officialDocUrl && (
+          {/* Skip the Docs button when it would just repeat the main link */}
+          {resource.officialDocUrl && resource.officialDocUrl !== resource.url && (
             <a
               href={resource.officialDocUrl}
               target="_blank"

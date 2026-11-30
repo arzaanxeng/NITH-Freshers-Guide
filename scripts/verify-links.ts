@@ -135,6 +135,7 @@ async function verifySingleUrl(
         } else {
           lastStatus = res.status
           lastError = `YouTube returned HTTP ${res.status}`
+          retryAfterMs = parseRetryAfterMs(res.headers.get('retry-after'))
         }
       } else {
         // Known bot-protected domain returning 403: don't waste retries,
@@ -223,6 +224,14 @@ async function verifySingleUrl(
   // instead of failing the build.
   if (lastStatus === 429) {
     return { ok: false, status: 429, error: lastError || 'HTTP 429', rateLimited: true }
+  }
+
+  // Same reasoning for a 403 that persists on a domain that isn't in
+  // KNOWN_BOT_PROTECTED_DOMAINS: a WAF refusing a non-browser client, not a
+  // removed page (those return 404/410). Without this, every newly added
+  // resource on an unlisted WAF-protected site would turn the weekly run red.
+  if (lastStatus === 403) {
+    return { ok: false, status: 403, error: 'Blocked by bot protection (WAF)', botBlocked: true }
   }
 
   return { ok: false, status: lastStatus, error: lastError || 'Max retries reached' }

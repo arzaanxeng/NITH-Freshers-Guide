@@ -10,17 +10,24 @@ on:
     - cron: '0 3 * * 1'
   workflow_dispatch: {}
 
+permissions:
+  contents: read
+
 jobs:
   build-and-check:
     name: Build & data integrity
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          # Node 20 reached end-of-life in April 2026; Vite 8 also needs a
+          # recent 20.x/22.x, so pin the current LTS line.
+          node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run lint
       - run: npm run verify-data
       - run: npm run build
 
@@ -32,11 +39,17 @@ jobs:
     # src/data/resources.
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    # Worst case is ~60 links x several timeouts; never let a hung host
+    # burn the default 6 hours of runner time.
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run verify-links
+      # Run once; if anything failed, wait a minute and run the whole check
+      # again. Transient network/CDN blips (timeouts, 5xx, throttling) clear
+      # on a second pass, while a genuinely dead link fails both times.
+      - run: npm run verify-links || (echo "Retrying after cooldown..." && sleep 60 && npm run verify-links)
