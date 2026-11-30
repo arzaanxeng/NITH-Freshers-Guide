@@ -2,6 +2,8 @@ import { useState, useEffect, useRef } from 'react'
 import { Navbar } from './components/common/Navbar'
 import { Footer } from './components/common/Footer'
 import { SearchModal } from './components/common/SearchModal'
+import { QUERY_NAVIGATION } from './utils/useQueryState'
+import { ReadingProgress } from './components/common/ReadingProgress'
 import { BackToTop } from './components/common/BackToTop'
 
 import { HomePage } from './pages/HomePage'
@@ -32,7 +34,6 @@ const PAGE_TITLES: Record<string, string> = {
 interface RouteState {
   currentPath: string
   selectedDomainId: string
-  search: string
   hash: string
 }
 
@@ -47,35 +48,36 @@ const safeDecode = (value: string): string | null => {
   }
 }
 
-const NOT_FOUND: RouteState = { currentPath: '/not-found', selectedDomainId: '', search: '', hash: '' }
+const NOT_FOUND: RouteState = { currentPath: '/not-found', selectedDomainId: '', hash: '' }
 
 // Turns the browser URL into route state. Unknown pages, empty/malformed
 // domain ids and unknown domain ids resolve to a real "not found" state
 // instead of silently showing the Home page under the wrong URL.
-const parseLocation = (pathname: string, search = '', hash = ''): RouteState => {
+const parseLocation = (pathname: string, hash = ''): RouteState => {
   // '/explore/' and '/explore' are the same page
   const clean = pathname.replace(/\/+$/, '') || '/'
   if (clean.startsWith('/domain/')) {
     const id = safeDecode(clean.replace('/domain/', '').split('/')[0])
     if (!id) return NOT_FOUND
-    return { currentPath: '/domain', selectedDomainId: id, search, hash }
+    return { currentPath: '/domain', selectedDomainId: id, hash }
   }
   if (KNOWN_PATHS.includes(clean)) {
-    return { currentPath: clean, selectedDomainId: '', search, hash }
+    return { currentPath: clean, selectedDomainId: '', hash }
   }
   return NOT_FOUND
 }
 
 export function App() {
   const [route, setRoute] = useState<RouteState>(() =>
-    parseLocation(window.location.pathname, window.location.search, window.location.hash),
+    parseLocation(window.location.pathname, window.location.hash),
   )
   const [searchOpen, setSearchOpen] = useState<boolean>(false)
+  const [pageArticle, setPageArticle] = useState<HTMLDivElement | null>(null)
   const mainRef = useRef<HTMLElement>(null)
   const prevPageKey = useRef<string | null>(null)
   const prevHash = useRef<string>('')
 
-  const { currentPath, selectedDomainId, search, hash } = route
+  const { currentPath, selectedDomainId, hash } = route
 
   // Global Cmd/Ctrl+K toggles search; "/" opens it when not typing.
   useEffect(() => {
@@ -99,7 +101,7 @@ export function App() {
   // Browser back/forward
   useEffect(() => {
     const handlePopState = () => {
-      setRoute(parseLocation(window.location.pathname, window.location.search, window.location.hash))
+      setRoute(parseLocation(window.location.pathname, window.location.hash))
     }
     window.addEventListener('popstate', handlePopState)
     return () => window.removeEventListener('popstate', handlePopState)
@@ -114,7 +116,8 @@ export function App() {
     if (current !== next) {
       window.history.pushState({}, '', next)
     }
-    setRoute(parseLocation(url.pathname, url.search, url.hash))
+    setRoute(parseLocation(url.pathname, url.hash))
+    window.dispatchEvent(new Event(QUERY_NAVIGATION))
   }
 
   // Real <a href> links work with middle-click / "open in new tab" / copy
@@ -125,9 +128,21 @@ export function App() {
       const a = (e.target as HTMLElement | null)?.closest?.('a')
       if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download')) return
       const href = a.getAttribute('href')
-      if (!href || !href.startsWith('/') || href.startsWith('//')) return
-      e.preventDefault()
-      navigate(href)
+      if (!href || href.startsWith('//')) return
+      if (href.startsWith('#')) {
+        const id = safeDecode(href.slice(1))
+        const section = id ? document.getElementById(id) : null
+        if (!section) return
+        e.preventDefault()
+        if (window.location.hash === href) {
+          if (section instanceof HTMLDetailsElement) section.open = true
+          section.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+        }
+        else navigate(window.location.pathname + window.location.search + href)
+      } else if (href.startsWith('/')) {
+        e.preventDefault()
+        navigate(href)
+      }
     }
     document.addEventListener('click', onClick)
     return () => document.removeEventListener('click', onClick)
@@ -173,16 +188,31 @@ export function App() {
     const id = hash ? safeDecode(hash.slice(1)) : null
     const target = id ? document.getElementById(id) : null
 
+    if (target instanceof HTMLDetailsElement) target.open = true
+
     if (isInitial) {
       target?.scrollIntoView()
       return
     }
     if (!pageChanged && !hashChanged) return
 
-    if (target) target.scrollIntoView()
+    if (target) target.scrollIntoView({ behavior: pageChanged || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
     else if (pageChanged) window.scrollTo({ top: 0, behavior: 'auto' })
     if (pageChanged) mainRef.current?.focus({ preventScroll: true })
   }, [pageKey, hash])
+
+  useEffect(() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue
+        entry.target.classList.add('is-revealed')
+        observer.unobserve(entry.target)
+      }
+    }, { threshold: 0.12 })
+    pageArticle?.querySelectorAll('[data-reveal]').forEach(section => observer.observe(section))
+    return () => observer.disconnect()
+  }, [pageArticle])
 
   const renderCurrentPage = () => {
     switch (currentPath) {
@@ -193,8 +223,7 @@ export function App() {
       case '/domain':
         return <DomainDetailPage domainId={selectedDomainId} />
       case '/roadmaps':
-        // key: a search-result link to ?roadmap=x re-selects the right tab
-        return <RoadmapsPage key={search} />
+        return <RoadmapsPage />
       case '/resources':
         return <ResourcesPage />
       case '/checklists':
@@ -216,8 +245,10 @@ export function App() {
 
       <Navbar currentPath={currentPath} onOpenSearch={() => setSearchOpen(true)} />
 
+      {['/domain', '/roadmaps', '/checklists', '/nith-ecosystem', '/reality-check'].includes(currentPath) && <ReadingProgress article={pageArticle} />}
+
       <main id="main" ref={mainRef} tabIndex={-1} className="flex-grow outline-none">
-        {renderCurrentPage()}
+        <div className="page-enter" key={pageKey} ref={setPageArticle}>{renderCurrentPage()}</div>
       </main>
 
       <Footer />

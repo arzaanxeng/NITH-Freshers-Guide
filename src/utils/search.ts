@@ -52,6 +52,7 @@ export const searchAllItems = (query: string): SearchResultItem[] => {
       domain.coreTechnologies.map((t) => t.name).join(' '),
       domain.category,
       domain.shortDescription,
+      domain.fullDescription,
     ])
     if (s > 0) {
       scored.push({
@@ -85,6 +86,7 @@ export const searchAllItems = (query: string): SearchResultItem[] => {
           subtitle: `Resource by ${resource.creator} (${resource.type.toUpperCase()}) • ${resource.domain}`,
           category: 'resource',
           url: resource.url,
+          targetId: resource.id,
           tags: resource.tags,
         },
       })

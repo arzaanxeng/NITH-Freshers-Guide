@@ -26,16 +26,11 @@ export const ExplorePage: React.FC = () => {
   })
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-      {/* Header */}
-      <div>
-        <span className="font-mono text-xs text-[#BE1A5F] font-bold uppercase tracking-wider block">
-          Technical Domain Catalog
-        </span>
-        <h1 className="font-display font-bold text-3xl sm:text-4xl text-[#171717] mt-1">
-          Explore Technical Directions
-        </h1>
-        <p className="text-[0.9375rem] text-[#3A3935] mt-2 max-w-2xl">
+    <div className="editorial-shell py-8 space-y-8">
+      <div className="catalog-heading">
+        <p className="eyebrow">Domain catalogue</p>
+        <h1>Explore technical domains</h1>
+        <p className="text-[0.9375rem] text-[var(--text-body)] mt-2 max-w-2xl">
           Comprehensive field guides covering Software, Hardware, and Specialized engineering fields. Every domain includes realistic timelines, prerequisites, curated resources, and project ideas.
         </p>
       </div>
@@ -44,20 +39,20 @@ export const ExplorePage: React.FC = () => {
       <div className="card-level-2 rounded-xl p-4 flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
         {/* Search */}
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-[#55514A] absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             aria-label="Search domains"
             placeholder="Search domain or tech (e.g. Python, ESP32, React, Verilog)..."
-            className="w-full pl-9 pr-4 py-2.5 text-sm font-sans bg-[#EEE9DE] border border-[#D8D0C2] rounded-lg focus:outline-none focus:border-[#171717] text-[#171717]"
+            className="w-full pl-9 pr-4 py-2.5 text-sm font-sans bg-[var(--surface-secondary)] border border-[var(--border-color)] rounded-lg focus:outline-none focus:border-[var(--text-primary)] text-[var(--text-primary)]"
           />
         </div>
 
         {/* Category & Difficulty Filters */}
         <div className="flex items-center gap-2 flex-wrap text-xs">
-          <div className="flex items-center gap-1 text-[#55514A] font-mono mr-1">
+          <div className="flex items-center gap-1 text-[var(--text-muted)] font-mono mr-1">
             <Filter className="w-3.5 h-3.5" /> Filter:
           </div>
 
@@ -69,22 +64,22 @@ export const ExplorePage: React.FC = () => {
               aria-pressed={selectedCategory === cat}
               className={`px-3 py-1.5 rounded-lg font-mono uppercase font-bold text-xs transition-all ${
                 selectedCategory === cat
-                  ? 'bg-[#171717] text-[#FFFDF8]'
-                  : 'bg-[#EEE9DE] text-[#3A3935] hover:bg-[#D8D0C2]'
+                  ? 'bg-[var(--text-primary)] text-[var(--surface-primary)]'
+                  : 'bg-[var(--surface-secondary)] text-[var(--text-body)] hover:bg-[var(--border-color)]'
               }`}
             >
               {cat}
             </button>
           ))}
 
-          <span className="text-[#D8D0C2]" aria-hidden="true">|</span>
+          <span className="text-[var(--border-color)]" aria-hidden="true">|</span>
 
           {/* Difficulty Filter */}
           <select
             value={selectedDifficulty}
             onChange={(e) => setSelectedDifficulty(e.target.value)}
             aria-label="Filter by difficulty"
-            className="w-full sm:w-auto max-w-full px-3 py-2 font-mono text-sm bg-[#EEE9DE] border border-[#D8D0C2] rounded-lg text-[#171717] focus:outline-none"
+            className="w-full sm:w-auto max-w-full px-3 py-2 font-mono text-sm bg-[var(--surface-secondary)] border border-[var(--border-color)] rounded-lg text-[var(--text-primary)] focus:outline-none"
           >
             <option value="all">All Difficulties</option>
             <option value="beginner">Beginner</option>
@@ -94,17 +89,17 @@ export const ExplorePage: React.FC = () => {
         </div>
       </div>
 
-      <p className="text-sm font-mono text-[#55514A]" aria-live="polite">
+      <p className="text-sm font-mono text-[var(--text-muted)]" aria-live="polite">
         Showing {filteredDomains.length} of {allDomains.length} domains
       </p>
 
       {/* Domain Cards Grid */}
       {filteredDomains.length === 0 ? (
-        <div className="card-level-2 rounded-xl p-12 text-center text-[#55514A]">
+        <div className="card-level-2 rounded-xl p-12 text-center text-[var(--text-muted)]">
           <p className="font-medium text-sm">No domains match your filters.</p>
           <button
             onClick={resetFilters}
-            className="mt-3 px-3 py-1.5 text-xs font-mono text-[#BE1A5F] border border-[#FCD4E2] rounded-lg hover:bg-[#FDF0F5]"
+            className="mt-3 px-3 py-1.5 text-xs font-mono text-[var(--accent-text)] border border-[var(--accent-border)] rounded-lg hover:bg-[var(--accent-subtle)]"
           >
             Reset Filters
           </button>

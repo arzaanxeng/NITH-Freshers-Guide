@@ -1,5 +1,5 @@
 import React from 'react'
-import { ArrowRight, Workflow, Award, Layers } from 'lucide-react'
+import { ArrowRight, Award, Layers } from 'lucide-react'
 import { Domain } from '../../data/types'
 
 interface DomainCardProps {
@@ -10,13 +10,13 @@ export const DomainCard: React.FC<DomainCardProps> = ({ domain }) => {
   const getCategoryBadge = (cat: string) => {
     switch (cat) {
       case 'software':
-        return 'bg-[#EEF3FB] text-[#2856B6] border-[#CBDCF7]'
+        return 'bg-[var(--blue-subtle)] text-[var(--blue-text)] border-[var(--blue-border)]'
       case 'hardware':
-        return 'bg-[#E8F5F4] text-[#066B60] border-[#BCE5E1]'
+        return 'bg-[var(--accent-subtle)] text-[var(--accent-text)] border-[var(--accent-border)]'
       case 'specialized':
-        return 'bg-[#FEF8EC] text-[#B45309] border-[#FDE6B8]'
+        return 'bg-[var(--amber-subtle)] text-[var(--amber-text)] border-[var(--amber-border)]'
       default:
-        return 'bg-[#EEE9DE] text-[#3A3935] border-[#D8D0C2]'
+        return 'bg-[var(--surface-secondary)] text-[var(--text-body)] border-[var(--border-color)]'
     }
   }
 
@@ -31,42 +31,37 @@ export const DomainCard: React.FC<DomainCardProps> = ({ domain }) => {
           <span className={`px-2 py-0.5 text-[0.75rem] font-mono font-bold uppercase rounded border ${getCategoryBadge(domain.category)}`}>
             {domain.category}
           </span>
-          <span className="text-xs font-mono text-[#55514A]">
+          <span className="text-xs font-mono text-[var(--text-muted)]">
             {domain.difficulty}
           </span>
         </div>
 
         {/* Title */}
-        <h3 className="font-display font-bold text-lg text-[#171717] group-hover:text-[#D9206E] transition-colors leading-tight">
+        <h3 className="font-display font-bold text-lg text-[var(--text-primary)] group-hover:text-[var(--accent-fill)] transition-colors leading-tight">
           {domain.name}
         </h3>
 
         {/* Short Description */}
-        <p className="text-[0.9375rem] text-[#3A3935] mt-2 line-clamp-3 leading-relaxed">
+        <p className="text-[0.9375rem] text-[var(--text-body)] mt-2 leading-relaxed">
           {domain.shortDescription}
         </p>
 
         {/* Key Info Pills */}
-        <div className="mt-4 pt-3 border-t border-[#D8D0C2] space-y-1.5 text-[0.9375rem] text-[#3A3935]">
+        <div className="mt-4 pt-3 border-t border-[var(--border-color)] space-y-1.5 text-[0.9375rem] text-[var(--text-body)]">
           <div className="flex items-center gap-1.5">
-            <Workflow className="w-3.5 h-3.5 text-[#BE1A5F]" />
-            <span className="font-mono text-[0.75rem] truncate">Sequential Workflow Path</span>
+            <Award className="w-3.5 h-3.5 shrink-0 text-[var(--accent-text)]" />
+            <span className="break-words">Good for: {domain.goodFor.slice(0, 3).join(', ')}</span>
           </div>
 
           <div className="flex items-center gap-1.5">
-            <Award className="w-3.5 h-3.5 text-[#066B60]" />
-            <span className="truncate">Good for: {domain.goodFor.slice(0, 3).join(', ')}</span>
-          </div>
-
-          <div className="flex items-center gap-1.5">
-            <Layers className="w-3.5 h-3.5 text-[#2856B6]" />
-            <span className="truncate">Tech: {domain.coreTechnologies.map(t => t.name).slice(0, 4).join(', ')}</span>
+            <Layers className="w-3.5 h-3.5 shrink-0 text-[var(--blue-text)]" />
+            <span className="break-words">Tech: {domain.coreTechnologies.map(t => t.name).slice(0, 4).join(', ')}</span>
           </div>
         </div>
       </div>
 
       {/* Footer link */}
-      <div className="mt-4 pt-3 border-t border-[#D8D0C2] flex items-center justify-between text-sm font-semibold text-[#171717] group-hover:text-[#D9206E]">
+      <div className="mt-4 pt-3 border-t border-[var(--border-color)] flex items-center justify-between text-sm font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-fill)]">
         <span>Explore Roadmap & Resources</span>
         <ArrowRight className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" />
       </div>

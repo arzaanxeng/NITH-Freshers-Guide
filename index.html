@@ -2,8 +2,13 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      let preferredTheme
+      try { preferredTheme = localStorage.getItem('nith_guide_theme_v1') } catch {}
+      document.documentElement.dataset.theme = preferredTheme === 'dark' || preferredTheme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="theme-color" content="#F5F1E8" />
+    <meta name="theme-color" content="#f8f7f2" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>NITH Fresher's Guide · Honest Technical Maps & Curated Resources</title>
     <meta name="description" content="A practical well-organized technical guide for NIT Hamirpur students to choose a direction, learn effectively, find real resources, and avoid freshman mistakes." />
