@@ -38,13 +38,21 @@ for (const res of allResources) {
   }
 }
 
-// 3. Every roadmap must point at a domain that actually exists
+// 3. Roadmaps must point at existing domains and catalogue resources.
+const resourceIds = new Set(allResources.map(resource => resource.id))
 for (const roadmap of goalRoadmaps) {
   if (!domainIds.has(roadmap.domainId)) {
     errors.push(`Roadmap "${roadmap.id}" references unknown domain "${roadmap.domainId}"`)
   }
   if (roadmap.phases.length === 0) {
     warnings.push(`Roadmap "${roadmap.id}" has no phases`)
+  }
+  for (const phase of roadmap.phases) {
+    for (const resourceId of phase.resourceIds ?? []) {
+      if (!resourceIds.has(resourceId)) {
+        errors.push(`Roadmap "${roadmap.id}" phase ${phase.phase} references unknown resource "${resourceId}"`)
+      }
+    }
   }
 }
 

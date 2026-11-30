@@ -94,6 +94,7 @@ export interface RoadmapPhase {
   topics: string[]
   milestoneProject: string
   pitfallsToAvoid: string[]
+  resourceIds?: string[]
 }
 
 export interface GoalRoadmap {

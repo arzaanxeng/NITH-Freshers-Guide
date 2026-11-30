@@ -1,162 +1,116 @@
-import React from 'react'
-import { Search, Filter, BookOpen } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { BookOpen, Grid2X2, List, Search } from 'lucide-react'
 import { allResources } from '../data/resources'
 import { allDomains } from '../data/domains'
 import { ResourceCard } from '../components/cards/ResourceCard'
+import { resourceLanguage, resourceTypes } from '../utils/resourceMetadata'
 import { useSavedGuide } from '../utils/useSavedGuide'
 import { useQueryState } from '../utils/useQueryState'
 
-// Derived from the data so every resource type is filterable (the old
-// hard-coded list omitted 'blog', leaving that resource unreachable by format).
-const TYPE_LABELS: Record<string, string> = {
-  youtube: 'YouTube Video',
-  playlist: 'YouTube Playlist',
-  documentation: 'Official Documentation',
-  practice: 'Practice Platform',
-  course: 'Free Course',
-  github: 'GitHub Repository',
-  blog: 'Blog / Article',
-  project: 'Project',
-}
-const availableTypes = Array.from(new Set(allResources.map((r) => r.type)))
+const resourceById = new Map(allResources.map(resource => [resource.id, resource]))
+const availableTypes = [...new Set(allResources.map(resource => resource.type))]
+const availableLanguages = [...new Set(allResources.map(resourceLanguage).filter(language => language !== undefined))]
+const domains = new Map(allDomains.map(domain => [domain.id, domain.name]))
+const defaults = { domain: 'all', type: 'all', level: 'all', language: 'all', q: '' }
 
-export const ResourcesPage: React.FC = () => {
-  const [filters, setFilters, resetFilters] = useQueryState({ domain: 'all', type: 'all', level: 'all', q: '', view: 'all' })
+const selectors = [
+  { key: 'domain', label: 'Domain', options: allDomains.map(domain => [domain.id, domain.name]) },
+  { key: 'level', label: 'Difficulty', options: [['beginner', 'Beginner'], ['intermediate', 'Intermediate'], ['advanced', 'Advanced']] },
+  { key: 'type', label: 'Format', options: availableTypes.map(type => [type, resourceTypes[type]]) },
+  { key: 'language', label: 'Language', options: [...availableLanguages.map(language => [language, language]), ['unknown', 'Unspecified']] },
+] as const
+
+export function ResourcesPage() {
+  const [filters, setFilters] = useQueryState({ ...defaults, view: 'all', layout: 'grid' })
   const { bookmarks, recent } = useSavedGuide()
-  const view = ['saved', 'recent'].includes(filters.view) ? filters.view : 'all'
-  const displayedIds = view === 'saved' ? bookmarks : recent
-  const collection = view === 'all' ? allResources : displayedIds.flatMap(id => {
-    const resource = allResources.find(entry => entry.id === id)
-    return resource ? [resource] : []
-  })
-  const selectedDomain = filters.domain
-  const selectedType = filters.type
-  const selectedLevel = filters.level
-  const searchQuery = filters.q
-  const setSelectedDomain = (v: string) => setFilters({ domain: v })
-  const setSelectedType = (v: string) => setFilters({ type: v })
-  const setSelectedLevel = (v: string) => setFilters({ level: v })
-  const setSearchQuery = (v: string) => setFilters({ q: v })
+  const [feedback, setFeedback] = useState('')
+  const feedbackTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(() => () => clearTimeout(feedbackTimer.current), [])
+  const view = filters.view === 'saved' || filters.view === 'recent' ? filters.view : 'all'
+  const layout = filters.layout === 'list' ? 'list' : 'grid'
+  const savedResources = bookmarks.map(id => resourceById.get(id)).filter(resource => resource !== undefined)
+  const collection = view === 'all' ? allResources : view === 'saved' ? savedResources
+    : recent.map(id => resourceById.get(id)).filter(resource => resource !== undefined)
+  const words = filters.q.trim().toLowerCase().split(/\s+/).filter(Boolean)
 
-  const filteredResources = collection.filter((res) => {
-    const matchesDomain = selectedDomain === 'all' || res.domain === selectedDomain
-    const matchesType = selectedType === 'all' || res.type === selectedType
-    const matchesLevel = selectedLevel === 'all' || res.level === selectedLevel
-    const query = searchQuery.trim().toLowerCase()
-    const matchesSearch =
-      query === '' ||
-      res.title.toLowerCase().includes(query) ||
-      res.creator.toLowerCase().includes(query) ||
-      res.topic.toLowerCase().includes(query) ||
-      (res.tags && res.tags.some((t) => t.toLowerCase().includes(query)))
-
-    return matchesDomain && matchesType && matchesLevel && matchesSearch
+  const filtered = collection.filter(resource => {
+    const language = resourceLanguage(resource) ?? 'unknown'
+    const search = [resource.title, resource.creator, resource.topic, resource.description, domains.get(resource.domain), language === 'unknown' ? '' : language, ...(resource.tags ?? [])].join(' ').toLowerCase()
+    return (filters.domain === 'all' || filters.domain === resource.domain)
+      && (filters.level === 'all' || filters.level === resource.level)
+      && (filters.type === 'all' || filters.type === resource.type)
+      && (filters.language === 'all' || filters.language === language)
+      && words.every(word => search.includes(word))
   })
+  const hasFilters = selectors.some(({ key }) => filters[key] !== 'all') || Boolean(filters.q)
+  const heading = view === 'saved' ? 'Saved resources' : view === 'recent' ? 'Recently viewed' : 'Curated technical resources'
+
+  const onBookmark = (message: string) => {
+    setFeedback(message)
+    clearTimeout(feedbackTimer.current)
+    feedbackTimer.current = setTimeout(() => setFeedback(''), 2200)
+    if (view === 'saved' && document.activeElement instanceof HTMLElement) {
+      const card = document.activeElement.closest('article')
+      const adjacent = card?.nextElementSibling ?? card?.previousElementSibling
+      const target = adjacent?.querySelector<HTMLButtonElement>('.resource-bookmark')
+        ?? document.querySelector<HTMLAnchorElement>('.library-tabs [aria-current="page"]')
+      requestAnimationFrame(() => target?.focus({ preventScroll: true }))
+    }
+  }
 
   return (
-    <div className="editorial-shell py-8 space-y-8">
+    <div className="editorial-shell py-8 space-y-6">
       <div className="catalog-heading">
         <p className="eyebrow">Learning library</p>
-        <h1>Curated technical resources</h1>
-        <p>Find tutorials, official documentation and practice material for your domain and experience level.</p>
+        <h1>{heading}</h1>
+        <p>{view === 'saved' ? 'Your bookmarks, kept on this device for your next study session.'
+          : view === 'recent' ? 'Pick up a resource you opened on this device.'
+          : 'Find tutorials, official documentation and practice material for your domain and experience level.'}</p>
       </div>
+      <nav className="collection-tabs library-tabs" aria-label="Resource collections">
+        {([['all', 'All resources'], ['saved', `Saved (${savedResources.length})`], ['recent', 'Recently viewed']] as const).map(([id, label]) => {
+          const params = new URLSearchParams()
+          if (id !== 'all') params.set('view', id)
+          if (layout === 'list') params.set('layout', layout)
+          const href = params.size ? `/resources?${params}` : '/resources'
+          return <a href={href} key={id} aria-current={view === id ? 'page' : undefined}>{label}</a>
+        })}
+      </nav>
 
-      <div className="collection-tabs" role="group" aria-label="Resource collections">
-        {[['all', 'All resources'], ['saved', 'Bookmarks'], ['recent', 'Recently viewed']].map(([id, label]) => (
-          <button key={id} type="button" aria-pressed={view === id} onClick={() => setFilters({ view: id })}>{label}</button>
+      <div className="library-filters">
+        <label className="library-search"><span className="sr-only">Search resources</span><Search size={18} />
+          <input type="search" value={filters.q} onChange={event => setFilters({ q: event.target.value })} placeholder="Search titles, topics or creators" />
+        </label>
+        {selectors.map(({ key, label, options }) => (
+          <label className="library-select" key={key}>{label}
+            <select value={filters[key]} onChange={event => setFilters({ [key]: event.target.value })}>
+              <option value="all">Any {label.toLowerCase()}</option>
+              {options.map(([value, name]) => <option key={value} value={value}>{name}</option>)}
+            </select>
+          </label>
         ))}
       </div>
 
-      {/* Filter Toolbar */}
-      <div className="card-level-2 rounded-xl p-4 flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
-        {/* Search Input */}
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            aria-label="Search resources"
-            placeholder="Title, creator or topic"
-            className="w-full pl-9 pr-4 py-2.5 text-sm font-sans bg-[var(--surface-secondary)] border border-[var(--border-color)] rounded-lg focus:outline-none focus:border-[var(--text-primary)] text-[var(--text-primary)]"
-          />
-        </div>
-
-        {/* Dropdown Filters */}
-        <div className="flex items-center gap-2 flex-wrap text-xs">
-          <div className="flex items-center gap-1 text-[var(--text-muted)] font-mono mr-1">
-            <Filter className="w-3.5 h-3.5" /> Filters:
+      <div className="library-results-bar">
+        <span aria-live="polite">{filtered.length} of {collection.length} resources</span>
+        <div>
+          {hasFilters && <button type="button" className="text-link" onClick={() => setFilters(defaults)}>Clear filters</button>}
+          <div className="library-layout-toggle" role="group" aria-label="Resource layout">
+            <button type="button" className="icon-button" aria-label="Grid view" aria-pressed={layout === 'grid'} onClick={() => setFilters({ layout: 'grid' })}><Grid2X2 size={17} /></button>
+            <button type="button" className="icon-button" aria-label="List view" aria-pressed={layout === 'list'} onClick={() => setFilters({ layout: 'list' })}><List size={17} /></button>
           </div>
-
-          {/* Domain Dropdown */}
-          <select
-            value={selectedDomain}
-            onChange={(e) => setSelectedDomain(e.target.value)}
-            aria-label="Filter by domain"
-            className="w-full sm:w-auto max-w-full px-3 py-2 font-mono text-sm bg-[var(--surface-secondary)] border border-[var(--border-color)] rounded-lg text-[var(--text-primary)] focus:outline-none"
-          >
-            <option value="all">All Domains</option>
-            {allDomains.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.name}
-              </option>
-            ))}
-          </select>
-
-          {/* Format / Type Dropdown */}
-          <select
-            value={selectedType}
-            onChange={(e) => setSelectedType(e.target.value)}
-            aria-label="Filter by format"
-            className="w-full sm:w-auto max-w-full px-3 py-2 font-mono text-sm bg-[var(--surface-secondary)] border border-[var(--border-color)] rounded-lg text-[var(--text-primary)] focus:outline-none"
-          >
-            <option value="all">All Formats</option>
-            {availableTypes.map((t) => (
-              <option key={t} value={t}>
-                {TYPE_LABELS[t] ?? t}
-              </option>
-            ))}
-          </select>
-
-          {/* Level Dropdown */}
-          <select
-            value={selectedLevel}
-            onChange={(e) => setSelectedLevel(e.target.value)}
-            aria-label="Filter by level"
-            className="w-full sm:w-auto max-w-full px-3 py-2 font-mono text-sm bg-[var(--surface-secondary)] border border-[var(--border-color)] rounded-lg text-[var(--text-primary)] focus:outline-none"
-          >
-            <option value="all">All Levels</option>
-            <option value="beginner">Beginner</option>
-            <option value="intermediate">Intermediate</option>
-            <option value="advanced">Advanced</option>
-          </select>
         </div>
       </div>
-
-      {/* Results Count Bar */}
-      <div className="flex items-center justify-between text-sm font-mono text-[var(--text-muted)]">
-        <span aria-live="polite">Showing {filteredResources.length} of {collection.length} resources</span>
-        {(selectedDomain !== 'all' || selectedType !== 'all' || selectedLevel !== 'all' || searchQuery !== '') && (
-          <button
-            onClick={() => view === 'all' ? resetFilters() : setFilters({ domain: 'all', type: 'all', level: 'all', q: '' })}
-            className="text-[var(--accent-text)] hover:underline"
-          >
-            Reset All Filters
-          </button>
-        )}
-      </div>
-
-      {/* Resources Grid */}
-      {filteredResources.length === 0 ? (
-        <div className="card-level-2 rounded-xl p-12 text-center text-[var(--text-muted)]">
-          <BookOpen className="w-8 h-8 text-[var(--text-muted)] mx-auto mb-2" />
-          <p className="font-medium text-sm">{view === 'saved' && !collection.length ? 'Bookmark resources to find them here.' : view === 'recent' && !collection.length ? 'Open a resource to see it here.' : 'No resources match your search criteria.'}</p>
+      <div className="library-feedback" role="status">{feedback}</div>
+      {filtered.length ? (
+        <div className={`library-results library-${layout}`}>
+          {filtered.map(resource => <ResourceCard key={resource.id} resource={resource} onBookmark={onBookmark} />)}
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredResources.map((res) => (
-            <ResourceCard key={res.id} resource={res} />
-          ))}
+        <div className="card-level-2 p-8 text-center text-[var(--text-muted)]">
+          <BookOpen size={22} className="mx-auto mb-2" />
+          <p>{collection.length ? 'No resources match these filters.'
+            : view === 'saved' ? 'Bookmark resources to find them here.' : 'Open a resource to see it here.'}</p>
         </div>
       )}
     </div>
