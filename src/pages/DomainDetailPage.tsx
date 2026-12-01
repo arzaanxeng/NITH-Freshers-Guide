@@ -44,7 +44,7 @@ export const DomainDetailPage: React.FC<DomainDetailPageProps> = ({ domainId }) 
         <span className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--accent-text)]">Domain not found</span>
         <h1 className="font-display font-bold text-3xl text-[var(--text-primary)]">There's no domain called "{domainId}"</h1>
         <p className="text-base text-[var(--text-body)]">It may have been renamed. Pick one from the catalog:</p>
-        <a href="/explore" className="inline-flex items-center gap-2 mt-2 px-4 py-2.5 bg-[var(--text-primary)] hover:bg-[var(--accent-fill)] hover:text-[var(--on-accent)] text-[var(--surface-primary)] rounded-lg text-sm font-semibold transition-colors">
+        <a href="/explore" className="editorial-button primary-button mt-2">
           <ArrowLeft className="w-4 h-4" /> Back to Domain Catalog
         </a>
       </div>
@@ -66,13 +66,13 @@ export const DomainDetailPage: React.FC<DomainDetailPageProps> = ({ domainId }) 
 
         <div className="min-w-0 space-y-14">
           {/* Header Banner */}
-          <section id="overview" className="domain-overview space-y-5">
+          <section id="overview" className="domain-overview space-y-5" data-category={domain.category}>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="px-2.5 py-0.5 text-xs font-mono font-bold uppercase rounded bg-[var(--text-primary)] text-[var(--surface-primary)]">
+                <span className="chip t-chip">
                   {domain.category}
                 </span>
-                <span className="px-2.5 py-0.5 text-xs font-mono font-bold uppercase rounded bg-[var(--surface-secondary)] text-[var(--text-primary)] border border-[var(--border-color)]">
+                <span className="chip t-chip">
                   {domain.difficulty} Level
                 </span>
               </div>
@@ -120,17 +120,17 @@ export const DomainDetailPage: React.FC<DomainDetailPageProps> = ({ domainId }) 
           </section>
 
           {/* Don't Start If... */}
-          <section id="warning" className="bg-[var(--accent-subtle)] border border-[var(--accent-border)] rounded-xl p-6 space-y-4">
+          <section id="warning" className="bg-[var(--coral-bg)] border border-[var(--coral-line)] rounded-3xl p-6 space-y-4">
             <div className="flex items-start gap-2">
-              <ShieldAlert className="w-5 h-5 flex-shrink-0 mt-1 text-[var(--accent-text)]" />
-              <h2 className="font-display font-bold text-xl text-[var(--warning-text)]">
+              <ShieldAlert className="w-5 h-5 flex-shrink-0 mt-1 text-[var(--coral-ink)]" />
+              <h2 className="font-display font-bold text-xl text-[var(--coral-ink)]">
                 Don't start {domain.name} if… <span className="font-normal text-base">(honest senior warning)</span>
               </h2>
             </div>
-            <ul className="space-y-3 text-base text-[var(--warning-text)] leading-relaxed">
+            <ul className="space-y-3 text-base text-[var(--coral-ink)] leading-relaxed">
               {domain.dontStartIf.map((warning, idx) => (
                 <li key={idx} className="flex items-start gap-2.5">
-                  <AlertTriangle className="w-4 h-4 text-[var(--accent-text)] flex-shrink-0 mt-1" />
+                  <AlertTriangle className="w-4 h-4 text-[var(--coral-ink)] flex-shrink-0 mt-1" />
                   <span>{warning}</span>
                 </li>
               ))}
@@ -147,7 +147,7 @@ export const DomainDetailPage: React.FC<DomainDetailPageProps> = ({ domainId }) 
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {domain.coreTechnologies.map((tech) => (
-                <div key={tech.name} className="card-level-2 rounded-xl p-5 flex flex-col justify-between">
+                <div key={tech.name} className="card-level-2 tone-sky rounded-xl p-5 flex flex-col justify-between">
                   <div>
                     <h3 className="font-display font-bold text-base text-[var(--text-primary)]">{tech.name}</h3>
                     <p className="text-[0.9375rem] text-[var(--text-body)] mt-1.5 leading-relaxed">{tech.description}</p>
@@ -182,12 +182,12 @@ export const DomainDetailPage: React.FC<DomainDetailPageProps> = ({ domainId }) 
             </div>
 
             <LearningProgress ids={domain.roadmapSteps.map(step => `domain:${domain.id}:${step.step}`)} />
-            <ol className="space-y-2">
+            <ol className="space-y-2 cycle">
               {domain.roadmapSteps.map(step => (
                 <li key={step.step}>
                   <LearningStage id={`domain:${domain.id}:${step.step}`} label={String(step.step).padStart(2, '0')} title={step.title} duration={step.duration}>
                     <div className="flex flex-wrap gap-1.5">
-                      {step.topics.map(topic => <span key={topic} className="px-2.5 py-1 text-xs font-mono bg-[var(--blue-subtle)] text-[var(--blue-text)] rounded">{topic}</span>)}
+                      {step.topics.map(topic => <span key={topic} className="px-3 py-1 text-xs font-mono font-semibold bg-[var(--blue-subtle)] text-[var(--blue-text)] border border-[var(--blue-border)] rounded-full">{topic}</span>)}
                     </div>
                     <p className="mt-3"><strong>Key milestone</strong> · {step.keyMilestone}</p>
                   </LearningStage>
@@ -207,13 +207,13 @@ export const DomainDetailPage: React.FC<DomainDetailPageProps> = ({ domainId }) 
             </div>
 
             {domain.primaryCreatorSpotlight && (
-              <div className="bg-[var(--accent-subtle)] border border-[var(--accent-border)] rounded-xl p-5 flex items-start gap-3">
-                <Sparkles className="w-5 h-5 text-[var(--accent-text)] flex-shrink-0 mt-0.5" />
+              <div className="bg-[var(--butter-bg)] border border-[var(--butter-line)] rounded-3xl p-5 flex items-start gap-3">
+                <Sparkles className="w-5 h-5 text-[var(--butter-ink)] flex-shrink-0 mt-0.5" />
                 <div className="space-y-1.5">
-                  <span className="font-mono font-bold uppercase text-[var(--accent-text)] text-xs">Recommended Creator Spotlight</span>
+                  <span className="font-mono font-bold uppercase text-[var(--butter-ink)] text-xs">Recommended Creator Spotlight</span>
                   <h3 className="font-display font-bold text-base text-[var(--text-primary)]">{domain.primaryCreatorSpotlight.name}</h3>
                   <p className="text-base text-[var(--text-body)] leading-relaxed">{domain.primaryCreatorSpotlight.reason}</p>
-                  <p className="font-mono text-sm text-[var(--warning-text)] pt-1">👉 Recommended start: {domain.primaryCreatorSpotlight.recommendedStart}</p>
+                  <p className="font-mono text-sm text-[var(--butter-ink)] pt-1">👉 Recommended start: {domain.primaryCreatorSpotlight.recommendedStart}</p>
                 </div>
               </div>
             )}
@@ -234,9 +234,9 @@ export const DomainDetailPage: React.FC<DomainDetailPageProps> = ({ domainId }) 
 
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
               {domain.projectIdeas.map((project, idx) => (
-                <div key={idx} className="card-level-2 rounded-xl p-5 flex flex-col justify-between">
+                <div key={idx} className="card-level-2 tone-butter rounded-xl p-5 flex flex-col justify-between">
                   <div>
-                    <span className="px-2 py-0.5 text-xs font-mono uppercase font-bold bg-[var(--surface-secondary)] text-[var(--text-primary)] rounded">
+                    <span className="chip tone-butter">
                       {project.level} Project
                     </span>
                     <h3 className="font-display font-bold text-lg text-[var(--text-primary)] mt-2">{project.title}</h3>

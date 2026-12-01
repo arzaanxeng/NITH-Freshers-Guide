@@ -1,37 +1,63 @@
 import { ArrowDown, ArrowRight, ArrowUpRight, ChevronDown, Cpu, Layers3, Terminal } from 'lucide-react'
-import { softwareDomains, hardwareDomains, specializedDomains } from '../data/domains'
+import { allDomains, softwareDomains, hardwareDomains, specializedDomains } from '../data/domains'
 import { allResources } from '../data/resources'
 import { goalRoadmaps } from '../data/roadmaps'
+import { firstYearFlowchartStages } from '../data/checklists'
 import { realityPrinciples } from '../data/realityCheck'
 
 import { ContinueJourney, InterestPicker } from '../components/home/JourneyHome'
 import { TerrainMap } from '../components/home/TerrainMap'
+import { Cloud, Sparkle, WaveDivider } from '../components/common/Decor'
 
 const domainGroups = [
-  { title: 'Software & computing', icon: Terminal, domains: softwareDomains, filter: 'software' },
-  { title: 'Hardware & engineering', icon: Cpu, domains: hardwareDomains, filter: 'hardware' },
-  { title: 'Specialized & emerging', icon: Layers3, domains: specializedDomains, filter: 'specialized' },
+  { title: 'Software & computing', icon: Terminal, domains: softwareDomains, filter: 'software', tone: 'tone-sky' },
+  { title: 'Hardware & engineering', icon: Cpu, domains: hardwareDomains, filter: 'hardware', tone: 'tone-mint' },
+  { title: 'Specialized & emerging', icon: Layers3, domains: specializedDomains, filter: 'specialized', tone: 'tone-coral' },
+]
+
+const glance = [
+  { value: allDomains.length, label: 'domains' },
+  { value: allResources.length, label: 'resources' },
+  { value: goalRoadmaps.length, label: 'roadmaps' },
+  { value: firstYearFlowchartStages.length, label: 'checklist stages' },
 ]
 
 export function HomePage() {
   return (
     <div className="home">
       <section className="home-hero">
+        <div className="hero-sky" aria-hidden="true">
+          <Cloud className="hero-cloud hero-cloud-a" />
+          <Cloud className="hero-cloud hero-cloud-b" />
+          <Cloud className="hero-cloud hero-cloud-c" />
+          <Sparkle className="hero-spark hero-spark-a" />
+          <Sparkle className="hero-spark hero-spark-b" />
+          <Sparkle className="hero-spark hero-spark-c" />
+        </div>
         <div className="editorial-shell hero-layout">
           <div className="hero-copy">
-            <p className="eyebrow"><span className="status-dot" /> NIT Hamirpur · First-year field guide</p>
+            <p className="eyebrow hero-pill"><span className="status-dot" /> NIT Hamirpur · First-year field guide</p>
             <h1>Your college journey <em>starts here.</em></h1>
             <p className="hero-description">Everything you need to navigate your first year at NIT Hamirpur — built by students, for students.</p>
             <div className="hero-actions">
               <a href="/checklists" className="editorial-button primary-button">Start your first year <ArrowRight size={17} /></a>
               <a href="#start" className="editorial-button secondary-button">Find your learning path <ArrowDown size={16} /></a>
             </div>
+            <ul className="hero-stats" aria-label="The guide at a glance">
+              {glance.map(({ value, label }) => (
+                <li key={label}><strong>{value}</strong> {label}</li>
+              ))}
+            </ul>
           </div>
-          <TerrainMap />
+          <div className="hero-visual">
+            <Sparkle className="hero-sticker hero-sticker-spark" />
+            <TerrainMap />
+          </div>
         </div>
+        <WaveDivider />
       </section>
 
-      <nav className="home-index editorial-shell" aria-label="On this page">
+      <nav className="home-index editorial-shell cycle" aria-label="On this page">
         <span className="eyebrow">In this guide</span>
         <a href="#start">Start here <ArrowDown size={13} /></a>
         <a href="#domains">Learning domains <ArrowDown size={13} /></a>
@@ -49,9 +75,10 @@ export function HomePage() {
             <a href="/explore" className="text-link">Explore all domains <ArrowUpRight size={16} /></a>
           </div>
           <div className="home-domain-grid">
-            {domainGroups.map(({ title, icon: Icon, domains, filter }) => (
-              <div className="home-domain-group" key={title}>
-                <Icon size={22} strokeWidth={1.5} />
+            {domainGroups.map(({ title, icon: Icon, domains, filter, tone }) => (
+              <div className={`home-domain-group ${tone}`} key={title}>
+                <span className="domain-count" aria-hidden="true">{domains.length}</span>
+                <Icon size={22} strokeWidth={1.7} />
                 <h3>{title}</h3>
                 <ul>
                   {domains.slice(0, 3).map(domain => (

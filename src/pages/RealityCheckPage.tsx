@@ -5,7 +5,7 @@ import { RealityCard } from '../components/cards/RealityCard'
 export const RealityCheckPage: React.FC = () => {
   return (
     <div className="editorial-shell py-8 space-y-8">
-      <div className="catalog-heading">
+      <div className="catalog-heading" data-tone="coral">
         <p className="eyebrow">Reality check</p>
         <h1>What seniors wish they knew</h1>
         <p className="reading">

@@ -60,7 +60,7 @@ export function ResourcesPage() {
 
   return (
     <div className="editorial-shell py-8 space-y-6">
-      <div className="catalog-heading">
+      <div className="catalog-heading" data-tone="mint">
         <p className="eyebrow">Learning library</p>
         <h1>{heading}</h1>
         <p>{view === 'saved' ? 'Your bookmarks, kept on this device for your next study session.'

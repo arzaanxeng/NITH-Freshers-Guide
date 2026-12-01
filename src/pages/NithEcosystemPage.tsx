@@ -13,7 +13,7 @@ export const NithEcosystemPage: React.FC = () => {
 
   return (
     <div className="editorial-shell py-8 space-y-8">
-      <div className="catalog-heading">
+      <div className="catalog-heading" data-tone="pink">
         <p className="eyebrow">Campus life</p>
         <h1>The NIT Hamirpur ecosystem</h1>
         <p className="reading">
@@ -37,7 +37,7 @@ export const NithEcosystemPage: React.FC = () => {
           Senior Campus Survival Tips
         </h2>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 cycle">
           {seniorSurvivalTips.map((tip, idx) => (
             <div key={idx} className="card-level-2 rounded-xl p-5 space-y-1">
               <h3 className="font-display font-bold text-base text-[var(--text-primary)]">{tip.title}</h3>
@@ -68,10 +68,10 @@ export const NithEcosystemPage: React.FC = () => {
                 key={tab.id}
                 onClick={() => setSelectedTab(tab.id)}
                 aria-pressed={selectedTab === tab.id}
-                className={`px-3 py-1.5 rounded-lg font-bold transition-all ${
+                className={`px-4 py-1.5 rounded-full font-bold transition-all ${
                   selectedTab === tab.id
-                    ? 'bg-[var(--text-primary)] text-[var(--surface-primary)]'
-                    : 'bg-[var(--surface-secondary)] text-[var(--text-body)] hover:bg-[var(--border-color)]'
+                    ? 'bg-[var(--accent-fill)] text-[var(--on-accent)] shadow-sm'
+                    : 'bg-[var(--surface-secondary)] text-[var(--text-body)] hover:bg-[var(--accent-subtle)] hover:text-[var(--accent-text)]'
                 }`}
               >
                 {tab.label}

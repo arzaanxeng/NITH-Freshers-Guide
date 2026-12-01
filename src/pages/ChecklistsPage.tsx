@@ -16,7 +16,7 @@ export function ChecklistsPage() {
 
   return (
     <div className="editorial-shell py-8 space-y-7">
-      <div className="catalog-heading">
+      <div className="catalog-heading" data-tone="butter">
         <p className="eyebrow">First-year field guide</p>
         <h1>Your first-year checklist</h1>
         <p>Work through nine stages, from setting up your tools to reflecting on what you’ve learned. Your progress is saved on this device.</p>
@@ -39,7 +39,7 @@ export function ChecklistsPage() {
 
       <div className="guide-layout">
         <GuideContents sections={sections} />
-        <div className="min-w-0 space-y-3">
+        <div className="min-w-0 space-y-3 cycle">
           <div className="checklist-controls">
             <h2>Milestones</h2>
             <label><input type="checkbox" checked={hideCompleted} onChange={event => setHideCompleted(event.target.checked)} /> Hide completed tasks</label>

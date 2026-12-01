@@ -32,7 +32,7 @@ export function ContinueJourney() {
         <h2 id="continue-heading">Continue your journey</h2>
         <p>{count || completed.length || savedCount || lastResource ? 'Pick up where you left off on this device.' : 'Make your first move. Your progress will appear here.'}</p>
       </div>
-      <div className="journey-links">
+      <div className="journey-links cycle">
         <a href={stage && nextItem ? `/checklists#${nextItem.id}` : '/checklists'}>
           <ListChecks size={19} /><span><strong>{nextItem?.label ?? 'Review your checklist'}</strong><small>{count} of {total} checklist actions complete</small></span><ArrowRight size={16} />
         </a>
@@ -59,12 +59,14 @@ export function InterestPicker() {
     .filter(domain => domain !== undefined)
 
   return (
-    <section className="editorial-shell home-section interest-section" id="start" aria-labelledby="quick-start">
+    <section className="home-section interest-band" id="start" aria-labelledby="quick-start">
+      <div className="editorial-shell">
+      <div className="interest-panel">
       <div className="interest-intro">
         <p className="eyebrow">Quick start</p>
         <h2 id="quick-start">What would you like to build?</h2>
         <p>Select interests to find guides and learning paths from the catalogue.</p>
-        <div className="interest-options" role="group" aria-label="Your interests">
+        <div className="interest-options cycle" role="group" aria-label="Your interests">
           {interests.map(interest => (
             <button type="button" key={interest.id} className="quiet-control" aria-pressed={selected.includes(interest.id)} onClick={() => toggleInterest(interest.id)}>
               {interest.label}
@@ -90,6 +92,8 @@ export function InterestPicker() {
             </div>
           )
         })}
+      </div>
+      </div>
       </div>
     </section>
   )

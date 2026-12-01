@@ -27,7 +27,7 @@ export const ExplorePage: React.FC = () => {
 
   return (
     <div className="editorial-shell py-8 space-y-8">
-      <div className="catalog-heading">
+      <div className="catalog-heading" data-tone="sky">
         <p className="eyebrow">Domain catalogue</p>
         <h1>Explore technical domains</h1>
         <p className="text-[0.9375rem] text-[var(--text-body)] mt-2 max-w-2xl">
@@ -39,14 +39,14 @@ export const ExplorePage: React.FC = () => {
       <div className="card-level-2 rounded-xl p-4 flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
         {/* Search */}
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[var(--accent-text)] absolute left-4 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             aria-label="Search domains"
             placeholder="Search domain or tech (e.g. Python, ESP32, React, Verilog)..."
-            className="w-full pl-9 pr-4 py-2.5 text-sm font-sans bg-[var(--surface-secondary)] border border-[var(--border-color)] rounded-lg focus:outline-none focus:border-[var(--text-primary)] text-[var(--text-primary)]"
+            className="w-full pl-10 pr-4 py-2.5 text-sm font-sans bg-[var(--surface-secondary)] border border-[var(--border-color)] rounded-full focus:outline-none focus:border-[var(--accent-fill)] text-[var(--text-primary)]"
           />
         </div>
 
@@ -62,10 +62,10 @@ export const ExplorePage: React.FC = () => {
               key={cat}
               onClick={() => setSelectedCategory(cat)}
               aria-pressed={selectedCategory === cat}
-              className={`px-3 py-1.5 rounded-lg font-mono uppercase font-bold text-xs transition-all ${
+              className={`px-4 py-1.5 rounded-full font-mono uppercase font-bold text-xs transition-all ${
                 selectedCategory === cat
-                  ? 'bg-[var(--text-primary)] text-[var(--surface-primary)]'
-                  : 'bg-[var(--surface-secondary)] text-[var(--text-body)] hover:bg-[var(--border-color)]'
+                  ? 'bg-[var(--accent-fill)] text-[var(--on-accent)] shadow-sm'
+                  : 'bg-[var(--surface-secondary)] text-[var(--text-body)] hover:bg-[var(--accent-subtle)] hover:text-[var(--accent-text)]'
               }`}
             >
               {cat}
@@ -79,7 +79,7 @@ export const ExplorePage: React.FC = () => {
             value={selectedDifficulty}
             onChange={(e) => setSelectedDifficulty(e.target.value)}
             aria-label="Filter by difficulty"
-            className="w-full sm:w-auto max-w-full px-3 py-2 font-mono text-sm bg-[var(--surface-secondary)] border border-[var(--border-color)] rounded-lg text-[var(--text-primary)] focus:outline-none"
+            className="w-full sm:w-auto max-w-full px-4 py-2 font-mono text-sm bg-[var(--surface-secondary)] border border-[var(--border-color)] rounded-full text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-fill)]"
           >
             <option value="all">All Difficulties</option>
             <option value="beginner">Beginner</option>

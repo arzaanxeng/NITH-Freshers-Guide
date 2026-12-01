@@ -71,7 +71,7 @@ export function RoadmapsPage() {
 
   return (
     <div className="editorial-shell roadmap-page py-8 space-y-6">
-      <div className="catalog-heading">
+      <div className="catalog-heading" data-tone="lav">
         <p className="eyebrow">Learning paths</p>
         <h1>Roadmaps with a goal</h1>
         <p>Choose a goal and follow the milestones at your own pace. Progress is saved on this device.</p>
@@ -115,7 +115,7 @@ export function RoadmapsPage() {
             { id: 'roadmap-overview', label: 'Overview' },
             ...roadmap.phases.map(phase => ({ id: `phase-${phase.phase}`, label: phase.name })),
           ]} />
-          <div className="min-w-0 space-y-2">
+          <div className="min-w-0 space-y-2 cycle">
             {next && <a className="text-link" href={`#phase-${next.phase}`}>Next milestone: {next.name} <ArrowDown size={15} /></a>}
             {roadmap.phases.map(phase => (
               <LearningStage key={phase.phase} id={roadmapPhaseId(roadmap.id, phase.phase)}
@@ -134,7 +134,7 @@ export function RoadmapsPage() {
                 <button type="button" className="text-link" onClick={() => openMilestone(next)}>Next: {next.name} <ArrowRight size={15} /></button>
               ) : <span className="text-link"><Check size={15} /> All milestones complete</span>}
             </div>
-            <ol className="milestone-track">
+            <ol className="milestone-track cycle">
               {roadmap.phases.map(phase => {
                 const done = isComplete(phase)
                 const state = done ? 'Complete' : phase === next ? 'Up next' : 'Not complete'

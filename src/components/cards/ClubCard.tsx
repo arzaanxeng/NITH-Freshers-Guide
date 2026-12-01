@@ -7,26 +7,16 @@ interface ClubCardProps {
 }
 
 export const ClubCard: React.FC<ClubCardProps> = ({ club }) => {
-  const getTypeBadge = (type: string) => {
-    switch (type) {
-      case 'departmental_team':
-        return 'bg-[var(--blue-subtle)] text-[var(--blue-text)] border-[var(--blue-border)]'
-      case 'technical_society':
-        return 'bg-[var(--accent-subtle)] text-[var(--accent-text)] border-[var(--accent-border)]'
-      case 'annual_event':
-        return 'bg-[var(--accent-subtle)] text-[var(--accent-text)] border-[var(--accent-border)]'
-      default:
-        return 'bg-[var(--surface-secondary)] text-[var(--text-body)] border-[var(--border-color)]'
-    }
-  }
+  // Departmental teams = sky, technical societies = lavender, annual events = pink
+  const tone = { departmental_team: 'tone-sky', technical_society: 'tone-lav', annual_event: 'tone-pink' }[club.type] ?? 'tone-butter'
 
   return (
-    <div className="card-level-2 rounded-xl p-6 flex flex-col justify-between space-y-4">
+    <div className={`card-level-2 ${tone} rounded-xl p-6 flex flex-col justify-between space-y-4`} style={{ boxShadow: 'var(--shadow-sm), inset 0 5px 0 var(--t-solid)' }}>
       <div>
         {/* Type Badge & Department */}
         <div className="flex items-center justify-between gap-2 mb-2">
-          <span className={`px-2 py-0.5 text-[0.75rem] font-mono font-bold uppercase rounded border ${getTypeBadge(club.type)}`}>
-            {club.type.replace('_', ' ')}
+          <span className="chip">
+            {club.type.replaceAll('_', ' ')}
           </span>
           {club.department && (
             <span className="text-xs font-mono text-[var(--text-muted)]">
@@ -51,12 +41,12 @@ export const ClubCard: React.FC<ClubCardProps> = ({ club }) => {
         {/* Focus Areas */}
         <div className="mt-4 pt-3 border-t border-[var(--border-color)]">
           <h4 className="font-mono text-xs font-bold uppercase text-[var(--text-primary)] mb-2 flex items-center gap-1.5">
-            <Award className="w-3.5 h-3.5 text-[var(--accent-text)]" />
+            <Award className="w-3.5 h-3.5 text-[var(--t-ink)]" />
             Core Focus Areas
           </h4>
           <div className="flex flex-wrap gap-1.5">
             {club.focusAreas.map((area) => (
-              <span key={area} className="px-2 py-0.5 text-xs font-mono bg-[var(--surface-secondary)] text-[var(--text-primary)] rounded border border-[var(--border-color)]">
+              <span key={area} className="px-2.5 py-0.5 text-xs font-mono bg-[var(--t-bg)] text-[var(--t-ink)] rounded-full border border-[var(--t-line)]">
                 {area}
               </span>
             ))}
@@ -67,13 +57,13 @@ export const ClubCard: React.FC<ClubCardProps> = ({ club }) => {
         {club.keyEvents && club.keyEvents.length > 0 && (
           <div className="mt-3">
             <h4 className="font-mono text-xs font-bold uppercase text-[var(--text-primary)] mb-1 flex items-center gap-1.5">
-              <Calendar className="w-3.5 h-3.5 text-[var(--accent-text)]" />
+              <Calendar className="w-3.5 h-3.5 text-[var(--t-ink)]" />
               Major Fest & Event Roles
             </h4>
             <ul className="text-[0.9375rem] text-[var(--text-body)] space-y-1.5 pl-1">
               {club.keyEvents.map((evt) => (
                 <li key={evt} className="flex items-center gap-1.5">
-                  <CheckCircle className="w-3 h-3 text-[var(--accent-text)] flex-shrink-0" />
+                  <CheckCircle className="w-3 h-3 text-[var(--t-ink)] flex-shrink-0" />
                   <span>{evt}</span>
                 </li>
               ))}
@@ -84,23 +74,23 @@ export const ClubCard: React.FC<ClubCardProps> = ({ club }) => {
 
       {/* How to join & Senior Tip & Verification Badge */}
       <div className="space-y-2 pt-3 border-t border-[var(--border-color)] text-sm">
-        <div className="bg-[var(--surface-secondary)]/50 p-3 rounded-lg border border-[var(--border-color)]">
-          <span className="font-mono text-xs font-bold uppercase text-[var(--text-primary)] block mb-0.5">
+        <div className="bg-[var(--sky-bg)] p-3 rounded-2xl border border-[var(--sky-line)]">
+          <span className="font-mono text-xs font-bold uppercase text-[var(--sky-ink)] block mb-0.5">
             How to Join
           </span>
           <p className="text-[var(--text-body)]">{club.howToJoin}</p>
         </div>
 
-        <div className="bg-[var(--accent-subtle)] p-3 rounded-lg border border-[var(--accent-border)]">
-          <span className="font-mono text-xs font-bold uppercase text-[var(--accent-text)] flex items-center gap-1 mb-0.5">
+        <div className="bg-[var(--butter-bg)] p-3 rounded-2xl border border-[var(--butter-line)]">
+          <span className="font-mono text-xs font-bold uppercase text-[var(--butter-ink)] flex items-center gap-1 mb-0.5">
             <Sparkles className="w-3 h-3" /> Senior Insight
           </span>
-          <p className="text-[var(--warning-text)]">{club.seniorTip}</p>
+          <p className="text-[var(--butter-ink)]">{club.seniorTip}</p>
         </div>
 
         {/* Subtle Verification Indicator (Section 22) */}
         <div className="flex items-center justify-between text-xs font-mono text-[var(--text-muted)] pt-1">
-          <span className="flex items-center gap-1 text-[var(--accent-text)]">
+          <span className="flex items-center gap-1 text-[var(--mint-ink)]">
             <ShieldCheck className="w-3 h-3" /> OFFICIAL SOURCE • Verified Aug 2026
           </span>
         </div>

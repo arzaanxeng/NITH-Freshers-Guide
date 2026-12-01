@@ -9,10 +9,10 @@ export const NotFoundPage: React.FC = () => (
       The link may be old or mistyped. Try the domain catalog, or press <kbd className="px-1.5 py-0.5 text-xs font-mono bg-[var(--surface-secondary)] border border-[var(--border-color)] rounded">/</kbd> to search the whole guide.
     </p>
     <div className="flex flex-wrap justify-center gap-3 pt-2">
-      <a href="/explore" className="px-4 py-2.5 bg-[var(--text-primary)] hover:bg-[var(--accent-fill)] hover:text-[var(--on-accent)] text-[var(--surface-primary)] font-semibold text-sm rounded-lg transition-colors inline-flex items-center gap-2">
+      <a href="/explore" className="editorial-button primary-button">
         <Compass className="w-4 h-4" /> Explore domains
       </a>
-      <a href="/" className="px-4 py-2.5 bg-[var(--surface-secondary)] hover:bg-[var(--border-color)] border border-[var(--border-color)] text-[var(--text-primary)] font-semibold text-sm rounded-lg transition-colors inline-flex items-center gap-2">
+      <a href="/" className="editorial-button secondary-button">
         <Home className="w-4 h-4" /> Home
       </a>
     </div>

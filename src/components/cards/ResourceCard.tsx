@@ -43,7 +43,7 @@ export function ResourceCard({ resource, onBookmark }: ResourceCardProps) {
   const openResource = () => recordResourceVisit(resource.id)
 
   return (
-    <article className="resource-card refined-resource" aria-labelledby={headingId}>
+    <article className="resource-card refined-resource" data-level={resource.level} aria-labelledby={headingId}>
       <div className="resource-copy">
         <p className="resource-format">{resourceTypes[resource.type]} <span aria-hidden="true">·</span> {resource.level}{language && ` · ${language}`}</p>
         <h3 id={headingId}>
@@ -53,12 +53,11 @@ export function ResourceCard({ resource, onBookmark }: ResourceCardProps) {
           </a>
         </h3>
         {resource.isPrimary && (
-  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent-text)]">
-    <Check size={13} aria-hidden="true" />
-    Core learning resource
-  </span>
-)}
-<p className="resource-description">{resource.description}</p>
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent-text)]">
+            <Check size={13} aria-hidden="true" />
+            Core learning resource
+          </span>
+        )}
         <p className="resource-description">{resource.description}</p>
       </div>
       <div className="resource-footer">
