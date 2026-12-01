@@ -48,6 +48,16 @@ const safeDecode = (value: string): string | null => {
   }
 }
 
+function revealAnchor(target: HTMLElement, behavior: ScrollBehavior = 'auto') {
+  let disclosure = target.closest('details')
+  while (disclosure) {
+    disclosure.open = true
+    disclosure = disclosure.parentElement?.closest('details') ?? null
+  }
+  target.scrollIntoView({ behavior })
+  if (target.hasAttribute('data-checklist-action')) target.querySelector('input')?.focus({ preventScroll: true })
+}
+
 const NOT_FOUND: RouteState = { currentPath: '/not-found', selectedDomainId: '', hash: '' }
 
 // Turns the browser URL into route state. Unknown pages, empty/malformed
@@ -135,10 +145,8 @@ export function App() {
         if (!section) return
         e.preventDefault()
         if (window.location.hash === href) {
-          if (section instanceof HTMLDetailsElement) section.open = true
-          section.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
-        }
-        else navigate(window.location.pathname + window.location.search + href)
+          revealAnchor(section, matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth')
+        } else navigate(window.location.pathname + window.location.search + href)
       } else if (href.startsWith('/')) {
         e.preventDefault()
         navigate(href)
@@ -188,17 +196,15 @@ export function App() {
     const id = hash ? safeDecode(hash.slice(1)) : null
     const target = id ? document.getElementById(id) : null
 
-    if (target instanceof HTMLDetailsElement) target.open = true
-
     if (isInitial) {
-      target?.scrollIntoView()
+      if (target) revealAnchor(target)
       return
     }
     if (!pageChanged && !hashChanged) return
 
-    if (target) target.scrollIntoView({ behavior: pageChanged || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    if (target) revealAnchor(target, pageChanged || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth')
     else if (pageChanged) window.scrollTo({ top: 0, behavior: 'auto' })
-    if (pageChanged) mainRef.current?.focus({ preventScroll: true })
+    if (pageChanged && !target?.hasAttribute('data-checklist-action')) mainRef.current?.focus({ preventScroll: true })
   }, [pageKey, hash])
 
   useEffect(() => {

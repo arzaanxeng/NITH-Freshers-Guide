@@ -17,6 +17,7 @@ export const goalRoadmaps: GoalRoadmap[] = [
         topics: ['Python 3 OOP', 'NumPy Vectorization', 'Pandas DataFrames', 'Linear Algebra & Gradients'],
         milestoneProject: 'Comprehensive Exploratory Data Analysis (EDA) on a real dataset with visualization insights.',
         pitfallsToAvoid: ['Skipping linear algebra basics', 'Memorizing code without understanding vector operations'],
+        resourceIds: ['codebasics-python-ml'],
       },
       {
         phase: 2,
@@ -26,6 +27,7 @@ export const goalRoadmaps: GoalRoadmap[] = [
         topics: ['Linear & Logistic Regression', 'Decision Trees & Random Forests', 'XGBoost', 'Cross-Validation & ROC-AUC'],
         milestoneProject: 'End-to-end customer churn or pricing prediction pipeline with clean preprocessing.',
         pitfallsToAvoid: ['Testing models on training data without proper cross-validation', 'Ignoring class imbalance'],
+        resourceIds: ['campusx-100-days-ml'],
       },
       {
         phase: 3,
@@ -35,6 +37,7 @@ export const goalRoadmaps: GoalRoadmap[] = [
         topics: ['Perceptrons & Activation Functions', 'PyTorch Tensors & Loss Loops', 'CNNs for Computer Vision', 'Hugging Face Transformers'],
         milestoneProject: 'Custom image classification or text sentiment model built and fine-tuned in PyTorch.',
         pitfallsToAvoid: ['Copying PyTorch boilerplate without understanding zero_grad and backward steps'],
+        resourceIds: ['3blue1brown-neural-networks', 'pytorch-official-tutorials'],
       },
       {
         phase: 4,
@@ -44,6 +47,7 @@ export const goalRoadmaps: GoalRoadmap[] = [
         topics: ['FastAPI REST endpoints', 'Docker containerization', 'Render / Hugging Face Spaces deployment', 'Resume & GitHub presentation'],
         milestoneProject: 'Containerized AI Web API live on cloud with interactive demo UI and documented API endpoints.',
         pitfallsToAvoid: ['Leaving models as un-deployed Jupyter notebooks that no recruiter can test'],
+        resourceIds: ['fastapi-official-docs', 'docker-official-docs'],
       },
     ],
   },
@@ -63,6 +67,7 @@ export const goalRoadmaps: GoalRoadmap[] = [
         topics: ['Semantic HTML5', 'Flexbox & CSS Grid', 'ES6+ Syntax (Arrow functions, Destructuring)', 'Fetch API & Async/Await'],
         milestoneProject: 'Responsive multi-page website consuming an external API with vanilla JS.',
         pitfallsToAvoid: ['Jumping into React before mastering vanilla JavaScript array methods and closures'],
+        resourceIds: ['mdn-web-docs-learn', 'codewithharry-sigma-webdev'],
       },
       {
         phase: 2,
@@ -72,6 +77,7 @@ export const goalRoadmaps: GoalRoadmap[] = [
         topics: ['JSX & Props', 'useState & useEffect hooks', 'React Router', 'Tailwind CSS UI'],
         milestoneProject: 'Interactive dashboard app (e.g. Task Manager or E-Commerce Storefront) with local persistence.',
         pitfallsToAvoid: ['Putting all state into global context when simple component props are sufficient'],
+        resourceIds: ['react-official-docs'],
       },
       {
         phase: 3,
@@ -81,6 +87,7 @@ export const goalRoadmaps: GoalRoadmap[] = [
         topics: ['Node.js runtime', 'Express routing & middleware', 'JWT Auth & Hashing', 'PostgreSQL / Prisma ORM'],
         milestoneProject: 'Secure authenticated REST API server with relational database models and role-based access control.',
         pitfallsToAvoid: ['Storing plain-text passwords in databases or exposing API secret keys in Git'],
+        resourceIds: ['fcc-fullstack-course'],
       },
       {
         phase: 4,
@@ -90,6 +97,7 @@ export const goalRoadmaps: GoalRoadmap[] = [
         topics: ['Full-stack HTTP integration', 'Environment variables', 'Vercel / Render deployment', 'CI/CD basics'],
         milestoneProject: 'Live full-stack application deployed on custom domain with database and active authentication.',
         pitfallsToAvoid: ['Hardcoding localhost API URLs in production frontend builds'],
+        resourceIds: ['codewithharry-sigma-webdev', 'fcc-fullstack-course'],
       },
     ],
   },
@@ -109,6 +117,7 @@ export const goalRoadmaps: GoalRoadmap[] = [
         topics: ['C++ STL / Java Collections', 'Time & Space Complexity', 'Basic Math & Bitwise Operations'],
         milestoneProject: 'Solve 30 implementation and STL problems on LeetCode / GeeksforGeeks.',
         pitfallsToAvoid: ['Constantly switching programming languages instead of sticking to C++ or Java'],
+        resourceIds: ['luv-competitive-programming', 'striver-a2z-sheet'],
       },
       {
         phase: 2,
@@ -118,6 +127,7 @@ export const goalRoadmaps: GoalRoadmap[] = [
         topics: ['Two Pointers & Sliding Window', 'Binary Search on Search Space', 'Linked Lists', 'Monotonic Stack / Queue'],
         milestoneProject: 'Solve 50+ medium LeetCode questions across Sliding Window and Binary Search.',
         pitfallsToAvoid: ['Memorizing solutions instead of recognizing the underlying pattern'],
+        resourceIds: ['neetcode-roadmap', 'striver-a2z-sheet'],
       },
       {
         phase: 3,
@@ -127,6 +137,7 @@ export const goalRoadmaps: GoalRoadmap[] = [
         topics: ['Binary Trees & BST', 'Priority Queue / Heaps', 'Graph Representation', 'BFS / DFS / Shortest Path'],
         milestoneProject: 'Implement graph traversal and shortest path algorithms without reference code.',
         pitfallsToAvoid: ['Fearing recursion — practice tree recursive calls until intuitive'],
+        resourceIds: ['abdul-bari-algorithms', 'cses-problem-set'],
       },
       {
         phase: 4,
@@ -136,6 +147,7 @@ export const goalRoadmaps: GoalRoadmap[] = [
         topics: ['1D & 2D DP', 'Knapsack Variations', 'DP on Subsequences', 'Timed Mock Contests'],
         milestoneProject: 'Achieve consistent 3/4 problem solve rate in LeetCode weekly contests.',
         pitfallsToAvoid: ['Skipping timed mock contests under interview pressure'],
+        resourceIds: ['neetcode-roadmap', 'cses-problem-set'],
       },
     ],
   },
@@ -155,6 +167,7 @@ export const goalRoadmaps: GoalRoadmap[] = [
         topics: ['Breadboard circuits', 'Digital I/O & ADC', 'Transistors as switches', 'PWM motor control'],
         milestoneProject: 'Automated sensor monitoring station with OLED display and buzzer warnings.',
         pitfallsToAvoid: ['Ignoring pull-up/pull-down resistors and burning GPIO pins'],
+        resourceIds: ['ben-eater-8bit-computer', 'dronebot-hardware-guide'],
       },
       {
         phase: 2,
@@ -164,6 +177,7 @@ export const goalRoadmaps: GoalRoadmap[] = [
         topics: ['UART / I2C / SPI protocols', 'Interrupt Service Routines (ISRs)', 'Timers & Hardware PWM', 'ESP32 Wi-Fi'],
         milestoneProject: 'Interface an MPU6050 IMU sensor via I2C with hardware interrupt triggers.',
         pitfallsToAvoid: ['Writing blocking `delay()` calls inside Interrupt Service Routines'],
+        resourceIds: ['andreas-spiess-esp32', 'espressif-esp-idf-docs'],
       },
       {
         phase: 3,
@@ -173,6 +187,7 @@ export const goalRoadmaps: GoalRoadmap[] = [
         topics: ['KiCAD schematic design', 'PCB layout & ground planes', 'Decoupling caps', 'Gerber export'],
         milestoneProject: 'Design production-ready Gerber files for a custom ESP32 development board.',
         pitfallsToAvoid: ['Routing power tracks too thin or placing decoupling capacitors far from IC power pins'],
+        resourceIds: ['kicad-official-docs'],
       },
       {
         phase: 4,
@@ -182,6 +197,7 @@ export const goalRoadmaps: GoalRoadmap[] = [
         topics: ['SMD / Through-hole soldering', 'Hardware debugging', 'Low-power sleep modes', 'Documentation'],
         milestoneProject: 'Fully assembled custom manufactured PCB with tested, working embedded firmware.',
         pitfallsToAvoid: ['Powering up a newly soldered PCB without checking for VCC-to-GND shorts first'],
+        resourceIds: ['espressif-esp-idf-docs', 'dronebot-hardware-guide'],
       },
     ],
   },

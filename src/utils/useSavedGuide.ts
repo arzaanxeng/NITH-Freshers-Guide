@@ -4,10 +4,11 @@ interface SavedGuide {
   bookmarks: string[]
   recent: string[]
   completed: string[]
+  interests: string[]
 }
 
 const KEY = 'nith_guide_activity_v1'
-const empty: SavedGuide = { bookmarks: [], recent: [], completed: [] }
+const empty: SavedGuide = { bookmarks: [], recent: [], completed: [], interests: [] }
 const listeners = new Set<() => void>()
 
 function readSavedGuide(): SavedGuide {
@@ -16,7 +17,7 @@ function readSavedGuide(): SavedGuide {
     if (!raw) return empty
     const saved = JSON.parse(raw) as Partial<SavedGuide> | null
     const strings = (value: unknown) => Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : []
-    return { bookmarks: strings(saved?.bookmarks), recent: strings(saved?.recent), completed: strings(saved?.completed) }
+    return { bookmarks: strings(saved?.bookmarks), recent: strings(saved?.recent), completed: strings(saved?.completed), interests: strings(saved?.interests) }
   } catch {
     return empty
   }
@@ -63,4 +64,8 @@ export function recordResourceVisit(id: string) {
 
 export function toggleStage(id: string) {
   setSavedGuide({ ...current, completed: toggle(current.completed, id) })
+}
+
+export function toggleInterest(id: string) {
+  setSavedGuide({ ...current, interests: toggle(current.interests, id) })
 }
