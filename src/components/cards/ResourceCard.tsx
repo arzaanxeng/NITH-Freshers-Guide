@@ -52,6 +52,13 @@ export function ResourceCard({ resource, onBookmark }: ResourceCardProps) {
             {resource.title} <ArrowUpRight size={16} aria-hidden="true" />
           </a>
         </h3>
+        {resource.isPrimary && (
+  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent-text)]">
+    <Check size={13} aria-hidden="true" />
+    Core learning resource
+  </span>
+)}
+<p className="resource-description">{resource.description}</p>
         <p className="resource-description">{resource.description}</p>
       </div>
       <div className="resource-footer">
